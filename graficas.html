@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis de Datos Anonimizados · Trabajo Social</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f8f6;
+      --card: #ffffff;
+      --text: #1c1c1c;
+      --muted: #6e6e73;
+      --border: #e5e5e0;
+      --accent: #2f3e46;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.8rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-group label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 24px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .chart-card h2 {
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .chart-card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 560px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Panel de datos anonimizados</h1>
+        <p>Visualización de personas usuarias por población, situación laboral y edad</p>
+      </div>
+      <div class="filter-group">
+        <label for="filtroPoblacion">Filtrar población:</label>
+        <select id="filtroPoblacion">
+          <option value="Todas">Todas las poblaciones</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Personas usuarias</div>
+        <div class="kpi-value" id="kpiTotal">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Edad media</div>
+        <div class="kpi-value" id="kpiEdadMedia">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Edad mínima / máxima</div>
+        <div class="kpi-value" id="kpiRango">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Situación más frecuente</div>
+        <div class="kpi-value" id="kpiSituacion" style="font-size: 1.35rem; padding-top: 6px;">-</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="chart-card">
+        <h2>Personas usuarias por población</h2>
+        <p>Distribución total en los cuatro municipios</p>
+        <div class="chart-wrapper">
+          <canvas id="chartPoblacion"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2>Situación laboral</h2>
+        <p>Agrupada por categoría (Activo/a, Desempleado/a, Estudiante, Jubilado/a)</p>
+        <div class="chart-wrapper">
+          <canvas id="chartSituacion"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2>Tramos de edad</h2>
+        <p>Número de personas en cada franja etaria</p>
+        <div class="chart-wrapper">
+          <canvas id="chartEdades"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2>Edad media por población</h2>
+        <p>Comparativa de la media de edad (en años)</p>
+        <div class="chart-wrapper">
+          <canvas id="chartEdadPoblacion"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Laura María Guerrero Fernández · Alumna de Trabajo Social (UCA) · Datos ficticios y anonimizados
+    </footer>
+  </div>
+
+  <script>
+    // Respaldo de datos por si el navegador bloquea fetch() al abrir en local sin servidor
+    const csvRespaldo = `Código,Población,Situación laboral,EDAD
+USR-01,Jerez de la Frontera,Desempleada,42
+USR-02,Jerez de la Frontera,Activo,55
+USR-03,Jerez de la Frontera,Estudiante,17
+USR-04,Jerez de la Frontera,Jubilado,68
+USR-05,Jerez de la Frontera,Estudiante,18
+USR-06,Jerez de la Frontera,Activo,31
+USR-07,Jerez de la Frontera,Estudiante,15
+USR-08,Jerez de la Frontera,Desempleado,35
+USR-09,Jerez de la Frontera,Activa,50
+USR-10,Algeciras,Jubilado,64
+USR-11,Algeciras,Desempleada,19
+USR-12,Algeciras,Jubilado,77
+USR-13,Algeciras,Estudiante,12
+USR-14,Algeciras,Activo,37
+USR-15,Algeciras,Estudiante,24
+USR-16,Algeciras,Activo,46
+USR-17,Algeciras,Desempleada,33
+USR-18,Chiclana de la Frontera,Activo,56
+USR-19,Chiclana de la Frontera,Desempleada,21
+USR-20,Chiclana de la Frontera,Activo,28
+USR-21,Chiclana de la Frontera,Activa,38
+USR-22,Chiclana de la Frontera,Estudiante,10
+USR-23,Chiclana de la Frontera,Desempleada,45
+USR-24,Chiclana de la Frontera,Activo,23
+USR-25,Chiclana de la Frontera,Jubilada,71
+USR-26,San Fernando,Activo,34
+USR-27,San Fernando,Desempleada,47
+USR-28,San Fernando,Estudiante,16
+USR-29,San Fernando,Activa,59
+USR-30,San Fernando,Activo,27
+USR-31,San Fernando,Activa,52
+USR-32,San Fernando,Activo,25
+USR-33,San Fernando,Estudiante,14`;
+
+    let todosLosDatos = [];
+    let charts = {};
+
+    const paleta = ['#2f3e46', '#52796f', '#84a98c', '#cad2c5'];
+
+    function normalizarSituacion(texto) {
+      const t = texto.trim().toLowerCase();
+      if (t.startsWith('activ')) return 'Activo / Activa';
+      if (t.startsWith('desemplead')) return 'Desempleado / a';
+      if (t.startsWith('jubilad')) return 'Jubilado / a';
+      if (t.startsWith('estudiant')) return 'Estudiante';
+      return texto.trim();
+    }
+
+    function parsearCSV(texto) {
+      const lineas = texto.trim().split(/\r?\n/);
+      return lineas.slice(1).map(linea => {
+        const cols = linea.split(',');
+        return {
+          codigo: cols[0]?.trim(),
+          poblacion: cols[1]?.trim(),
+          situacionOriginal: cols[2]?.trim(),
+          situacion: normalizarSituacion(cols[2] || ''),
+          edad: Number(cols[3]?.trim())
+        };
+      }).filter(d => d.codigo && !isNaN(d.edad));
+    }
+
+    function inicializarFiltro(datos) {
+      const select = document.getElementById('filtroPoblacion');
+      const poblaciones = [...new Set(datos.map(d => d.poblacion))].sort();
+      poblaciones.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener('change', (e) => {
+        const seleccion = e.target.value;
+        const filtrados = seleccion === 'Todas'
+          ? todosLosDatos
+          : todosLosDatos.filter(d => d.poblacion === seleccion);
+        actualizarPanel(filtrados);
+      });
+    }
+
+    function actualizarKPIs(datos) {
+      const total = datos.length;
+      const edades = datos.map(d => d.edad);
+      const media = (edades.reduce((a, b) => a + b, 0) / total).toFixed(1);
+      const min = Math.min(...edades);
+      const max = Math.max(...edades);
+
+      const conteoSit = {};
+      datos.forEach(d => {
+        conteoSit[d.situacion] = (conteoSit[d.situacion] || 0) + 1;
+      });
+      const topSit = Object.entries(conteoSit).sort((a, b) => b[1] - a[1])[0][0];
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiEdadMedia').textContent = `${media} años`;
+      document.getElementById('kpiRango').textContent = `${min} – ${max}`;
+      document.getElementById('kpiSituacion').textContent = topSit;
+    }
+
+    function crearOActualizarGrafico(id, config) {
+      if (charts[id]) {
+        charts[id].destroy();
+      }
+      const ctx = document.getElementById(id).getContext('2d');
+      charts[id] = new Chart(ctx, config);
+    }
+
+    function actualizarPanel(datos) {
+      actualizarKPIs(datos);
+
+      // 1. Personas por población
+      const porPoblacion = {};
+      datos.forEach(d => {
+        porPoblacion[d.poblacion] = (porPoblacion[d.poblacion] || 0) + 1;
+      });
+      crearOActualizarGrafico('chartPoblacion', {
+        type: 'bar',
+        data: {
+          labels: Object.keys(porPoblacion),
+          datasets: [{
+            label: 'Personas',
+            data: Object.values(porPoblacion),
+            backgroundColor: paleta,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1000, easing: 'easeOutQuart' },
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      // 2. Situación laboral
+      const porSituacion = {};
+      datos.forEach(d => {
+        porSituacion[d.situacion] = (porSituacion[d.situacion] || 0) + 1;
+      });
+      crearOActualizarGrafico('chartSituacion', {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(porSituacion),
+          datasets: [{
+            data: Object.values(porSituacion),
+            backgroundColor: paleta,
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          animation: { animateRotate: true, animateScale: true, duration: 1100 },
+          plugins: {
+            legend: { position: 'bottom', labels: { padding: 16, boxWidth: 12 } }
+          }
+        }
+      });
+
+      // 3. Tramos de edad
+      const tramos = {
+        'Menores (<18)': 0,
+        'Jóvenes (18–34)': 0,
+        'Adultos (35–64)': 0,
+        'Mayores (65+)': 0
+      };
+      datos.forEach(d => {
+        if (d.edad < 18) tramos['Menores (<18)']++;
+        else if (d.edad <= 34) tramos['Jóvenes (18–34)']++;
+        else if (d.edad <= 64) tramos['Adultos (35–64)']++;
+        else tramos['Mayores (65+)']++;
+      });
+      crearOActualizarGrafico('chartEdades', {
+        type: 'bar',
+        data: {
+          labels: Object.keys(tramos),
+          datasets: [{
+            label: 'Personas',
+            data: Object.values(tramos),
+            backgroundColor: '#52796f',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1000, easing: 'easeOutQuart' },
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      // 4. Edad media por población
+      const sumaEdad = {};
+      const cuentaEdad = {};
+      datos.forEach(d => {
+        sumaEdad[d.poblacion] = (sumaEdad[d.poblacion] || 0) + d.edad;
+        cuentaEdad[d.poblacion] = (cuentaEdad[d.poblacion] || 0) + 1;
+      });
+      const labelsMedia = Object.keys(sumaEdad);
+      const medias = labelsMedia.map(p => Number((sumaEdad[p] / cuentaEdad[p]).toFixed(1)));
+
+      crearOActualizarGrafico('chartEdadPoblacion', {
+        type: 'bar',
+        data: {
+          labels: labelsMedia,
+          datasets: [{
+            label: 'Edad media (años)',
+            data: medias,
+            backgroundColor: '#2f3e46',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1100, easing: 'easeOutQuart' },
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    async function cargarDatos() {
+      try {
+        const res = await fetch('datos/datos.csv');
+        if (!res.ok) throw new Error('No se pudo cargar el CSV');
+        const texto = await res.text();
+        todosLosDatos = parsearCSV(texto);
+      } catch (err) {
+        todosLosDatos = parsearCSV(csvRespaldo);
+      }
+      inicializarFiltro(todosLosDatos);
+      actualizarPanel(todosLosDatos);
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>
