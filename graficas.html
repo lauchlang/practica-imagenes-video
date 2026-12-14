@@ -10,12 +10,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8f8f6;
+      --bg: #fff5f8;
       --card: #ffffff;
-      --text: #1c1c1c;
-      --muted: #6e6e73;
-      --border: #e5e5e0;
-      --accent: #2f3e46;
+      --text: #3d1c2b;
+      --muted: #8c5a6e;
+      --border: #f5d0de;
+      --accent: #d85c8a;
+      --shadow: 0 8px 24px rgba(216, 92, 138, 0.08);
     }
 
     * {
@@ -37,6 +38,17 @@
       margin: 0 auto;
     }
 
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     header {
       display: flex;
       flex-wrap: wrap;
@@ -46,13 +58,15 @@
       margin-bottom: 36px;
       padding-bottom: 24px;
       border-bottom: 1px solid var(--border);
+      animation: fadeInUp 0.6s ease both;
     }
 
     .title-group h1 {
-      font-size: 1.8rem;
-      font-weight: 500;
+      font-size: 1.85rem;
+      font-weight: 600;
       letter-spacing: -0.02em;
       margin-bottom: 6px;
+      color: #a8325e;
     }
 
     .title-group p {
@@ -75,17 +89,19 @@
     select {
       font-family: inherit;
       font-size: 0.9rem;
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background-color: var(--card);
       color: var(--text);
       cursor: pointer;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    select:focus {
+    select:focus, select:hover {
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(216, 92, 138, 0.15);
     }
 
     .kpis {
@@ -98,17 +114,25 @@
     .kpi-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 20px;
-      transition: transform 0.2s ease;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: fadeInUp 0.6s ease both;
     }
 
+    .kpi-card:nth-child(1) { animation-delay: 0.08s; }
+    .kpi-card:nth-child(2) { animation-delay: 0.16s; }
+    .kpi-card:nth-child(3) { animation-delay: 0.24s; }
+    .kpi-card:nth-child(4) { animation-delay: 0.32s; }
+
     .kpi-card:hover {
-      transform: translateY(-2px);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(216, 92, 138, 0.15);
     }
 
     .kpi-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
@@ -118,7 +142,7 @@
     .kpi-value {
       font-size: 1.9rem;
       font-weight: 600;
-      color: var(--text);
+      color: #c94c7c;
     }
 
     .grid {
@@ -130,13 +154,27 @@
     .chart-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: fadeInUp 0.7s ease both;
+    }
+
+    .chart-card:nth-child(1) { animation-delay: 0.2s; }
+    .chart-card:nth-child(2) { animation-delay: 0.3s; }
+    .chart-card:nth-child(3) { animation-delay: 0.4s; }
+    .chart-card:nth-child(4) { animation-delay: 0.5s; }
+
+    .chart-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(216, 92, 138, 0.14);
     }
 
     .chart-card h2 {
-      font-size: 1rem;
-      font-weight: 500;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #a8325e;
       margin-bottom: 4px;
     }
 
@@ -159,6 +197,7 @@
       text-align: center;
       font-size: 0.85rem;
       color: var(--muted);
+      animation: fadeInUp 0.8s ease both;
     }
 
     @media (max-width: 560px) {
@@ -242,7 +281,6 @@
   </div>
 
   <script>
-    // Respaldo de datos por si el navegador bloquea fetch() al abrir en local sin servidor
     const csvRespaldo = `Código,Población,Situación laboral,EDAD
 USR-01,Jerez de la Frontera,Desempleada,42
 USR-02,Jerez de la Frontera,Activo,55
@@ -281,7 +319,9 @@ USR-33,San Fernando,Estudiante,14`;
     let todosLosDatos = [];
     let charts = {};
 
-    const paleta = ['#2f3e46', '#52796f', '#84a98c', '#cad2c5'];
+    // Paleta en tonos rosita
+    const paletaRosa = ['#c94c7c', '#e5749e', '#f2a2c0', '#f8cadb'];
+    const hoverRosa = ['#a8325e', '#d15685', '#e483a8', '#f0aec7'];
 
     function normalizarSituacion(texto) {
       const t = texto.trim().toLowerCase();
@@ -355,7 +395,7 @@ USR-33,San Fernando,Estudiante,14`;
     function actualizarPanel(datos) {
       actualizarKPIs(datos);
 
-      // 1. Personas por población
+      // 1. Personas por población (barras con entrada escalonada y rebote)
       const porPoblacion = {};
       datos.forEach(d => {
         porPoblacion[d.poblacion] = (porPoblacion[d.poblacion] || 0) + 1;
@@ -367,20 +407,28 @@ USR-33,San Fernando,Estudiante,14`;
           datasets: [{
             label: 'Personas',
             data: Object.values(porPoblacion),
-            backgroundColor: paleta,
-            borderRadius: 6
+            backgroundColor: paletaRosa,
+            hoverBackgroundColor: hoverRosa,
+            borderRadius: 10
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: { duration: 1000, easing: 'easeOutQuart' },
+          animation: {
+            duration: 1400,
+            easing: 'easeOutBounce',
+            delay: (context) => context.dataIndex * 180
+          },
           plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#fae6ee' } },
+            x: { grid: { display: false } }
+          }
         }
       });
 
-      // 2. Situación laboral
+      // 2. Situación laboral (donut giratorio con expansión)
       const porSituacion = {};
       datos.forEach(d => {
         porSituacion[d.situacion] = (porSituacion[d.situacion] || 0) + 1;
@@ -391,23 +439,30 @@ USR-33,San Fernando,Estudiante,14`;
           labels: Object.keys(porSituacion),
           datasets: [{
             data: Object.values(porSituacion),
-            backgroundColor: paleta,
-            borderWidth: 2,
-            borderColor: '#ffffff'
+            backgroundColor: paletaRosa,
+            hoverBackgroundColor: hoverRosa,
+            borderWidth: 3,
+            borderColor: '#ffffff',
+            hoverOffset: 10
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '62%',
-          animation: { animateRotate: true, animateScale: true, duration: 1100 },
+          cutout: '60%',
+          animation: {
+            animateRotate: true,
+            animateScale: true,
+            duration: 1600,
+            easing: 'easeOutElastic'
+          },
           plugins: {
-            legend: { position: 'bottom', labels: { padding: 16, boxWidth: 12 } }
+            legend: { position: 'bottom', labels: { padding: 16, boxWidth: 12, color: '#3d1c2b' } }
           }
         }
       });
 
-      // 3. Tramos de edad
+      // 3. Tramos de edad (barras horizontales escalonadas)
       const tramos = {
         'Menores (<18)': 0,
         'Jóvenes (18–34)': 0,
@@ -427,21 +482,29 @@ USR-33,San Fernando,Estudiante,14`;
           datasets: [{
             label: 'Personas',
             data: Object.values(tramos),
-            backgroundColor: '#52796f',
-            borderRadius: 6
+            backgroundColor: '#e5749e',
+            hoverBackgroundColor: '#c94c7c',
+            borderRadius: 10
           }]
         },
         options: {
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          animation: { duration: 1000, easing: 'easeOutQuart' },
+          animation: {
+            duration: 1300,
+            easing: 'easeOutBack',
+            delay: (context) => context.dataIndex * 180
+          },
           plugins: { legend: { display: false } },
-          scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#fae6ee' } },
+            y: { grid: { display: false } }
+          }
         }
       });
 
-      // 4. Edad media por población
+      // 4. Edad media por población (barras escalonadas)
       const sumaEdad = {};
       const cuentaEdad = {};
       datos.forEach(d => {
@@ -458,16 +521,24 @@ USR-33,San Fernando,Estudiante,14`;
           datasets: [{
             label: 'Edad media (años)',
             data: medias,
-            backgroundColor: '#2f3e46',
-            borderRadius: 6
+            backgroundColor: '#c94c7c',
+            hoverBackgroundColor: '#a8325e',
+            borderRadius: 10
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: { duration: 1100, easing: 'easeOutQuart' },
+          animation: {
+            duration: 1400,
+            easing: 'easeOutBounce',
+            delay: (context) => context.dataIndex * 180
+          },
           plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#fae6ee' } },
+            x: { grid: { display: false } }
+          }
         }
       });
     }
