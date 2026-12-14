@@ -70,6 +70,24 @@
     section { margin: 3.5rem 0; }
     section > p { max-width: 40rem; }
 
+    .enlace-datos {
+      display: inline-flex;
+      align-items: center;
+      min-height: 46px;
+      padding: 0.65rem 1rem;
+      border-radius: 0.6rem;
+      background: var(--acento);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .enlace-datos:hover,
+    .enlace-datos:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
     img { max-width: 100%; display: block; }
 
     /* PASO 3: imagen de cabecera */
@@ -180,6 +198,12 @@
 
         <!-- PASO 4: GALERÍA ================================ FIN -->
       </div>
+    </section>
+
+    <section id="datos">
+      <h2>Consulta los datos</h2>
+      <p>Accede al panel interactivo para explorar las gráficas y consultar los registros anonimizados uno a uno.</p>
+      <a class="enlace-datos" href="graficas.html">Entrar al panel de datos</a>
     </section>
 
     <section id="video">

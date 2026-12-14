@@ -86,6 +86,47 @@
       font-weight: 500;
     }
 
+    .page-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .page-nav a,
+    .record-navigation button,
+    .enlace-datos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: #a8325e;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .page-nav a:hover,
+    .page-nav a:focus-visible,
+    .record-navigation button:hover:not(:disabled),
+    .record-navigation button:focus-visible,
+    .enlace-datos:hover,
+    .enlace-datos:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(216, 92, 138, 0.15);
+    }
+
+    .record-navigation button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
     select {
       font-family: inherit;
       font-size: 0.9rem;
@@ -143,6 +184,76 @@
       font-size: 1.9rem;
       font-weight: 600;
       color: #c94c7c;
+    }
+
+    .data-section {
+      margin-bottom: 28px;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .data-section h2 {
+      margin-bottom: 4px;
+      color: #a8325e;
+      font-size: 1.05rem;
+    }
+
+    .data-section > p {
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .record-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    #contadorRegistros {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .data-section table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .data-section th,
+    .data-section td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-section th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .data-section td {
+      font-size: 0.92rem;
+    }
+
+    .data-section tbody tr:last-child td {
+      border-bottom: 0;
     }
 
     .grid {
@@ -214,6 +325,11 @@
         <h1>Panel de datos anonimizados</h1>
         <p>Visualización de personas usuarias por población, situación laboral y edad</p>
       </div>
+      <nav class="page-nav" aria-label="Navegación principal">
+        <a href="index.html">Volver a la página principal</a>
+        <a href="#datos">Ver datos individuales</a>
+        <a href="#graficas">Ver gráficas</a>
+      </nav>
       <div class="filter-group">
         <label for="filtroPoblacion">Filtrar población:</label>
         <select id="filtroPoblacion">
@@ -241,7 +357,30 @@
       </div>
     </section>
 
-    <section class="grid">
+    <section class="data-section" id="datos" aria-labelledby="tituloDatos">
+      <h2 id="tituloDatos">Datos individuales</h2>
+      <p>Consulta los registros anonimizados uno a uno. El filtro de población también se aplica aquí.</p>
+      <div class="record-navigation" aria-label="Navegación entre registros">
+        <button id="registroAnterior" type="button" disabled>Registro anterior</button>
+        <span id="contadorRegistros" aria-live="polite">Cargando datos…</span>
+        <button id="registroSiguiente" type="button" disabled>Registro siguiente</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Población</th>
+              <th scope="col">Situación laboral</th>
+              <th scope="col">Edad</th>
+            </tr>
+          </thead>
+          <tbody id="tablaDatos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid" id="graficas" aria-label="Gráficas de datos">
       <div class="chart-card">
         <h2>Personas usuarias por población</h2>
         <p>Distribución total en los cuatro municipios</p>
@@ -317,6 +456,8 @@ USR-32,San Fernando,Activo,25
 USR-33,San Fernando,Estudiante,14`;
 
     let todosLosDatos = [];
+    let datosFiltrados = [];
+    let indiceRegistro = 0;
     let charts = {};
 
     // Paleta en tonos rosita
@@ -357,16 +498,57 @@ USR-33,San Fernando,Estudiante,14`;
       });
 
       select.addEventListener('change', (e) => {
-        const seleccion = e.target.value;
-        const filtrados = seleccion === 'Todas'
-          ? todosLosDatos
-          : todosLosDatos.filter(d => d.poblacion === seleccion);
-        actualizarPanel(filtrados);
+        actualizarDatosFiltrados(e.target.value);
       });
+    }
+
+    function actualizarDatosFiltrados(poblacion) {
+      datosFiltrados = poblacion === 'Todas'
+        ? todosLosDatos
+        : todosLosDatos.filter(d => d.poblacion === poblacion);
+      indiceRegistro = 0;
+      mostrarRegistro();
+      actualizarPanel(datosFiltrados);
+    }
+
+    function mostrarRegistro() {
+      const tabla = document.getElementById('tablaDatos');
+      const contador = document.getElementById('contadorRegistros');
+      const anterior = document.getElementById('registroAnterior');
+      const siguiente = document.getElementById('registroSiguiente');
+      const registro = datosFiltrados[indiceRegistro];
+
+      tabla.replaceChildren();
+      if (!registro) {
+        contador.textContent = 'No hay registros disponibles';
+        anterior.disabled = true;
+        siguiente.disabled = true;
+        return;
+      }
+
+      const fila = document.createElement('tr');
+      [registro.codigo, registro.poblacion, registro.situacionOriginal, `${registro.edad} años`]
+        .forEach(valor => {
+          const celda = document.createElement('td');
+          celda.textContent = valor;
+          fila.appendChild(celda);
+        });
+      tabla.appendChild(fila);
+
+      contador.textContent = `Registro ${indiceRegistro + 1} de ${datosFiltrados.length}`;
+      anterior.disabled = indiceRegistro === 0;
+      siguiente.disabled = indiceRegistro === datosFiltrados.length - 1;
     }
 
     function actualizarKPIs(datos) {
       const total = datos.length;
+      if (!total) {
+        ['kpiTotal', 'kpiEdadMedia', 'kpiRango', 'kpiSituacion'].forEach(id => {
+          document.getElementById(id).textContent = '—';
+        });
+        return;
+      }
+
       const edades = datos.map(d => d.edad);
       const media = (edades.reduce((a, b) => a + b, 0) / total).toFixed(1);
       const min = Math.min(...edades);
@@ -415,6 +597,14 @@ USR-33,San Fernando,Estudiante,14`;
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          onClick: (event, elementos, grafica) => {
+            if (!elementos.length) return;
+            const poblacion = grafica.data.labels[elementos[0].index];
+            const filtro = document.getElementById('filtroPoblacion');
+            filtro.value = poblacion;
+            actualizarDatosFiltrados(poblacion);
+            document.getElementById('datos').scrollIntoView({ behavior: 'smooth' });
+          },
           animation: {
             duration: 1400,
             easing: 'easeOutBounce',
@@ -529,6 +719,14 @@ USR-33,San Fernando,Estudiante,14`;
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          onClick: (event, elementos, grafica) => {
+            if (!elementos.length) return;
+            const poblacion = grafica.data.labels[elementos[0].index];
+            const filtro = document.getElementById('filtroPoblacion');
+            filtro.value = poblacion;
+            actualizarDatosFiltrados(poblacion);
+            document.getElementById('datos').scrollIntoView({ behavior: 'smooth' });
+          },
           animation: {
             duration: 1400,
             easing: 'easeOutBounce',
@@ -548,13 +746,28 @@ USR-33,San Fernando,Estudiante,14`;
         const res = await fetch('datos/datos.csv');
         if (!res.ok) throw new Error('No se pudo cargar el CSV');
         const texto = await res.text();
-        todosLosDatos = parsearCSV(texto);
+        const datosCSV = parsearCSV(texto);
+        todosLosDatos = datosCSV.length ? datosCSV : parsearCSV(csvRespaldo);
       } catch (err) {
         todosLosDatos = parsearCSV(csvRespaldo);
       }
       inicializarFiltro(todosLosDatos);
-      actualizarPanel(todosLosDatos);
+      actualizarDatosFiltrados('Todas');
     }
+
+    document.getElementById('registroAnterior').addEventListener('click', () => {
+      if (indiceRegistro > 0) {
+        indiceRegistro--;
+        mostrarRegistro();
+      }
+    });
+
+    document.getElementById('registroSiguiente').addEventListener('click', () => {
+      if (indiceRegistro < datosFiltrados.length - 1) {
+        indiceRegistro++;
+        mostrarRegistro();
+      }
+    });
 
     cargarDatos();
   </script>
